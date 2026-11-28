@@ -150,6 +150,8 @@ export class Assertion {
           expected: 'a function',
           got: 'not a function',
         });
+
+        // Return `#invert` so that #execute will always return false
         return this.#invert;
       }
 

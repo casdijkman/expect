@@ -22,7 +22,7 @@ describe('0 is not an object').expect(0).not.to.be.an(Object); // => true
 
 ### `expect(value, options?)`
 
-Creates an assertion for `value`. The optional `options` object accepts a `description` string that is included in the console output.
+Creates an assertion for `value`. The optional `options` object accepts a `description` string that is included in the console output. The recommended way to add a description to an expect is to use `describe('description').expect(/* */)`.
 
 ```javascript
 expect(42, { description: 'the answer' }).to.be.a('number');
@@ -97,24 +97,46 @@ expect(new Date()).to.be.an.instanceOf(Date); // => true
 expect([]).to.be.an.instanceOf(Array);        // => true
 ```
 
-### `.be.true` / `.be.truthy`
+### `.be.true()` / `.be.truthy()`
 
-- `.be.true` checks `value === true`.
-- `.be.truthy` checks `Boolean(value)`.
+- `.be.true()` checks `value === true`.
+- `.be.truthy()` checks `Boolean(value)`.
 
 ```javascript
-expect(true).to.be.true;    // => true
-expect(1).to.be.truthy;     // => true
+expect(true).to.be.true();    // => true
+expect(1).to.be.truthy();     // => true
 ```
 
-### `.be.false` / `.be.falsy`
+### `.be.false()` / `.be.falsy()`
 
-- `.be.false` checks `value === false`.
-- `.be.falsy` checks `!value`.
+- `.be.false()` checks `value === false`.
+- `.be.falsy()` checks `!value`.
 
 ```javascript
-expect(false).to.be.false;  // => true
-expect(0).to.be.falsy;      // => true
+expect(false).to.be.false();  // => true
+expect(0).to.be.falsy();      // => true
+```
+
+### `.to.throw()`
+
+Checks that calling the supplied function throws an error. The value in `expect()` *must* be a function, the function is invoked with *no arguments*. If the value is not a function, the assertion logs `Expected a function, got not a function` and the test returns `false`.
+
+```javascript
+expect(() => { throw new Error('yeet'); }).to.throw(); // => true
+expect(() => {}).to.throw();                           // => false
+expect(() => {}).not.to.throw();                       // => true
+expect(42).to.throw();                                 // => false (not a function)
+```
+
+### `.to.be.NaN()`
+
+Checks `Number.isNaN(value)`. This only returns `true` for the actual `NaN` value.
+
+```javascript
+expect(NaN).to.be.NaN();       // => true
+expect(0 / 0).to.be.NaN();     // => true
+expect('NaN').to.be.NaN();     // => false
+expect(undefined).to.be.NaN(); // => false
 ```
 
 ## Return values & output

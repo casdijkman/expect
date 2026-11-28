@@ -141,6 +141,7 @@ _Assertion_value = new WeakMap(), _Assertion_descriptions = new WeakMap(), _Asse
                 expected: 'a function',
                 got: 'not a function',
             });
+            // Return `#invert` so that #execute will always return false
             return __classPrivateFieldGet(this, _Assertion_invert, "f");
         }
         __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_addDescription).call(this, {
