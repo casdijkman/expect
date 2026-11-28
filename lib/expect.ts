@@ -18,6 +18,7 @@ const validTypeOfs = new Set([
 export class Assertion {
   to;
   be;
+  throw;
   readonly #value;
   readonly #descriptions;
   #invert = false;
@@ -39,7 +40,10 @@ export class Assertion {
       truthy: this.#expectToBeTruthy.bind(this),
       false: this.#expectToBeFalse.bind(this),
       falsy: this.#expectToBeFalsy.bind(this),
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      NaN: this.#expectToBeNaN.bind(this),
     };
+    this.throw = this.#expectToThrow.bind(this);
   }
 
   invertPredicate() {
@@ -57,19 +61,20 @@ export class Assertion {
     return this.#execute(() => this.#value === expected);
   }
 
-  #addDescription(
-    {
-      type,
-      expected,
-      got,
-    }: {
-      type?: string;
-      expected: any;
-      got?: any;
-    }) {
+  #addDescription({
+    type,
+    expected,
+    got,
+    skipInversion = false,
+  }: {
+    type?: string;
+    expected: any;
+    got?: any;
+    skipInversion?: boolean;
+  }) {
     this.#descriptions.push(
-      'Expected'
-        .concat(this.#invert ? ' not' : '')
+      ''
+        .concat(!skipInversion && this.#invert ? "Didn't expect" : 'Expected')
         .concat(type ? ` ${type}` : '')
         .concat(` ${valueToStringSafe(expected)},`)
         .concat(` got ${valueToStringSafe(got ?? this.#value)}`),
@@ -89,7 +94,7 @@ export class Assertion {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         expected: expected?.name || expected,
       });
-      return this.#value instanceof (expected);
+      return this.#value instanceof expected;
     });
   }
 
@@ -132,11 +137,52 @@ export class Assertion {
     });
   }
 
+  #expectToBeNaN() {
+    return this.#execute(() => {
+      this.#addDescription({ expected: 'not a number (NaN)' });
+      return Number.isNaN(this.#value);
+    });
+  }
+
+  #expectToThrow() {
+    return this.#execute(() => {
+      let didThrow = false;
+      let isNoFunction = false;
+      try {
+        if (typeof this.#value !== 'function') {
+          isNoFunction = true;
+          throw new Error('Value must be a function');
+        }
+
+        (this.#value as (...arguments_: unknown[]) => unknown)();
+      } catch {
+        didThrow = true;
+      }
+
+      if (isNoFunction) {
+        this.#addDescription({
+          skipInversion: true,
+          expected: 'a function',
+          got: 'not a function',
+        });
+        return Boolean(this.#invert);
+      }
+
+      this.#addDescription({
+        expected: 'to throw',
+        got: this.#invert ? 'a throw' : 'no throw',
+      });
+
+      return didThrow;
+    });
+  }
+
   #execute(predicate: () => any) {
     const result = Boolean(this.#invert ? !predicate() : predicate());
-    const description = this.#descriptions.length > 0
-      ? this.#descriptions.join('. ').concat('.')
-      : 'No description';
+    const description =
+      this.#descriptions.length > 0
+        ? this.#descriptions.join('. ').concat('.')
+        : 'No description';
     console.assert(result, description);
     return result;
   }
@@ -148,7 +194,11 @@ function valueToStringSafe(value: any) {
     return '<empty string>';
   }
 
-  console.assert(Boolean(stringValue), 'could not convert value to string', value);
+  console.assert(
+    Boolean(stringValue),
+    'could not convert value to string',
+    value,
+  );
   return stringValue || 'unknown';
 }
 
@@ -176,7 +226,11 @@ export function expect(
 
   const proxyHandler = {
     get(target: Assertion, property: string, receiver: any) {
-      const assertionValue = Reflect.get(target, property, receiver) as Assertion;
+      const assertionValue = Reflect.get(
+        target,
+        property,
+        receiver,
+      ) as Assertion;
       if (property === 'not') {
         return target.invertPredicate();
       }

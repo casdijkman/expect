@@ -15,7 +15,7 @@ var __classPrivateFieldGet = (this && this.__classPrivateFieldGet) || function (
     if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
     return kind === "m" ? f : kind === "a" ? f.call(receiver) : f ? f.value : state.get(receiver);
 };
-var _Assertion_instances, _Assertion_value, _Assertion_descriptions, _Assertion_invert, _Assertion_addDescription, _Assertion_expectToBeA, _Assertion_expectToBeAnInstanceOf, _Assertion_expectToBeATypeOf, _Assertion_expectToBeTrue, _Assertion_expectToBeTruthy, _Assertion_expectToBeFalse, _Assertion_expectToBeFalsy, _Assertion_execute;
+var _Assertion_instances, _Assertion_value, _Assertion_descriptions, _Assertion_invert, _Assertion_addDescription, _Assertion_expectToBeA, _Assertion_expectToBeAnInstanceOf, _Assertion_expectToBeATypeOf, _Assertion_expectToBeTrue, _Assertion_expectToBeTruthy, _Assertion_expectToBeFalse, _Assertion_expectToBeFalsy, _Assertion_expectToBeNaN, _Assertion_expectToThrow, _Assertion_execute;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Assertion = void 0;
 exports.describe = describe;
@@ -51,7 +51,10 @@ class Assertion {
             truthy: __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_expectToBeTruthy).bind(this),
             false: __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_expectToBeFalse).bind(this),
             falsy: __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_expectToBeFalsy).bind(this),
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            NaN: __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_expectToBeNaN).bind(this),
         };
+        this.throw = __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_expectToThrow).bind(this);
     }
     invertPredicate() {
         __classPrivateFieldSet(this, _Assertion_invert, true, "f");
@@ -67,9 +70,9 @@ class Assertion {
     }
 }
 exports.Assertion = Assertion;
-_Assertion_value = new WeakMap(), _Assertion_descriptions = new WeakMap(), _Assertion_invert = new WeakMap(), _Assertion_instances = new WeakSet(), _Assertion_addDescription = function _Assertion_addDescription({ type, expected, got, }) {
-    __classPrivateFieldGet(this, _Assertion_descriptions, "f").push('Expected'
-        .concat(__classPrivateFieldGet(this, _Assertion_invert, "f") ? ' not' : '')
+_Assertion_value = new WeakMap(), _Assertion_descriptions = new WeakMap(), _Assertion_invert = new WeakMap(), _Assertion_instances = new WeakSet(), _Assertion_addDescription = function _Assertion_addDescription({ type, expected, got, skipInversion = false, }) {
+    __classPrivateFieldGet(this, _Assertion_descriptions, "f").push(''
+        .concat(!skipInversion && __classPrivateFieldGet(this, _Assertion_invert, "f") ? "Didn't expect" : 'Expected')
         .concat(type ? ` ${type}` : '')
         .concat(` ${valueToStringSafe(expected)},`)
         .concat(` got ${valueToStringSafe(got !== null && got !== void 0 ? got : __classPrivateFieldGet(this, _Assertion_value, "f"))}`));
@@ -84,7 +87,7 @@ _Assertion_value = new WeakMap(), _Assertion_descriptions = new WeakMap(), _Asse
             // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
             expected: (expected === null || expected === void 0 ? void 0 : expected.name) || expected,
         });
-        return __classPrivateFieldGet(this, _Assertion_value, "f") instanceof (expected);
+        return __classPrivateFieldGet(this, _Assertion_value, "f") instanceof expected;
     });
 }, _Assertion_expectToBeATypeOf = function _Assertion_expectToBeATypeOf(expected) {
     return __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_execute).call(this, () => {
@@ -111,6 +114,39 @@ _Assertion_value = new WeakMap(), _Assertion_descriptions = new WeakMap(), _Asse
     return __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_execute).call(this, () => {
         __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_addDescription).call(this, { expected: 'falsy value' });
         return !__classPrivateFieldGet(this, _Assertion_value, "f");
+    });
+}, _Assertion_expectToBeNaN = function _Assertion_expectToBeNaN() {
+    return __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_execute).call(this, () => {
+        __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_addDescription).call(this, { expected: 'not a number (NaN)' });
+        return Number.isNaN(__classPrivateFieldGet(this, _Assertion_value, "f"));
+    });
+}, _Assertion_expectToThrow = function _Assertion_expectToThrow() {
+    return __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_execute).call(this, () => {
+        let didThrow = false;
+        let isNoFunction = false;
+        try {
+            if (typeof __classPrivateFieldGet(this, _Assertion_value, "f") !== 'function') {
+                isNoFunction = true;
+                throw new Error('Value must be a function');
+            }
+            __classPrivateFieldGet(this, _Assertion_value, "f")();
+        }
+        catch (_a) {
+            didThrow = true;
+        }
+        if (isNoFunction) {
+            __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_addDescription).call(this, {
+                skipInversion: true,
+                expected: 'a function',
+                got: 'not a function',
+            });
+            return Boolean(__classPrivateFieldGet(this, _Assertion_invert, "f"));
+        }
+        __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_addDescription).call(this, {
+            expected: 'to throw',
+            got: __classPrivateFieldGet(this, _Assertion_invert, "f") ? 'a throw' : 'no throw',
+        });
+        return didThrow;
     });
 }, _Assertion_execute = function _Assertion_execute(predicate) {
     const result = Boolean(__classPrivateFieldGet(this, _Assertion_invert, "f") ? !predicate() : predicate());

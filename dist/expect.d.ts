@@ -10,7 +10,9 @@ export declare class Assertion {
         truthy: () => boolean;
         false: () => boolean;
         falsy: () => boolean;
+        NaN: () => boolean;
     };
+    throw: () => boolean;
     constructor({ value, description }: {
         value: any;
         description?: string;
