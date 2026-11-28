@@ -22,7 +22,7 @@
   "scripts": {
     "build": "tsc",
     "lint": "xo",
-    "format": "prettier -w './**/*.{js,cjs,ts}'"
+    "format": "prettier 'lib/**/*.ts' './*.mjs' --write"
   },
   "files": [
     "dist/*",

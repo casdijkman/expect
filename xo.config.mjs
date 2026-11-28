@@ -11,9 +11,7 @@ const config = [
   },
   {
     rules: {
-      '@stylistic/object-curly-spacing': ['error', 'always'],
-      '@stylistic/arrow-parens': ['error', 'always'],
-      '@typescript-eslint/strict-boolean-expressions': 'off'
+      '@typescript-eslint/strict-boolean-expressions': 'off',
     },
   },
 ];

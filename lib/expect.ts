@@ -16,12 +16,12 @@ const validTypeOfs = new Set([
 ]);
 
 export class Assertion {
-  to;
-  be;
-  throw;
   readonly #value;
   readonly #descriptions;
   #invert = false;
+  to;
+  be;
+  throw;
 
   constructor({ value, description }: { value: any; description?: string }) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
@@ -44,21 +44,6 @@ export class Assertion {
       NaN: this.#expectToBeNaN.bind(this),
     };
     this.throw = this.#expectToThrow.bind(this);
-  }
-
-  invertPredicate() {
-    this.#invert = true;
-    return this;
-  }
-
-  equal(expected: any) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    this.#addDescription({ expected });
-    if ([expected, this.#value].some((x) => typeof x === 'symbol')) {
-      this.#descriptions.push('Symbols are always unique');
-    }
-
-    return this.#execute(() => this.#value === expected);
   }
 
   #addDescription({
@@ -91,8 +76,8 @@ export class Assertion {
     return this.#execute(() => {
       this.#addDescription({
         type: 'instanceof',
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        expected: expected?.name || expected,
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+        expected: expected?.name ?? expected,
       });
       return this.#value instanceof expected;
     });
@@ -165,7 +150,7 @@ export class Assertion {
           expected: 'a function',
           got: 'not a function',
         });
-        return Boolean(this.#invert);
+        return this.#invert;
       }
 
       this.#addDescription({
@@ -178,13 +163,28 @@ export class Assertion {
   }
 
   #execute(predicate: () => any) {
-    const result = Boolean(this.#invert ? !predicate() : predicate());
+    const wasSuccess = Boolean(this.#invert ? !predicate() : predicate());
     const description =
       this.#descriptions.length > 0
         ? this.#descriptions.join('. ').concat('.')
         : 'No description';
-    console.assert(result, description);
-    return result;
+    console.assert(wasSuccess, description);
+    return wasSuccess;
+  }
+
+  invertPredicate() {
+    this.#invert = true;
+    return this;
+  }
+
+  equal(expected: any) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    this.#addDescription({ expected });
+    if ([expected, this.#value].some((x) => typeof x === 'symbol')) {
+      this.#descriptions.push('Symbols are always unique');
+    }
+
+    return this.#execute(() => this.#value === expected);
   }
 }
 
@@ -231,11 +231,7 @@ export function expect(
         property,
         receiver,
       ) as Assertion;
-      if (property === 'not') {
-        return target.invertPredicate();
-      }
-
-      return assertionValue;
+      return property === 'not' ? target.invertPredicate() : assertionValue;
     },
   };
 

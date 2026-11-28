@@ -121,7 +121,7 @@ expect(0).to.be.falsy;      // => true
 
 Every assertion returns a boolean and reports the outcome with `console.assert`. On failure, the message includes the accumulated description (including any `describe` / `options.description` text) plus details about what was expected and what was actually received:
 
-```
+```plaintext
 Assertion failed: my assertion. Expected typeof number, got string.
 ```
 

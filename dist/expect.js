@@ -82,10 +82,11 @@ _Assertion_value = new WeakMap(), _Assertion_descriptions = new WeakMap(), _Asse
         : __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_expectToBeAnInstanceOf).call(this, expected);
 }, _Assertion_expectToBeAnInstanceOf = function _Assertion_expectToBeAnInstanceOf(expected) {
     return __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_execute).call(this, () => {
+        var _a;
         __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_addDescription).call(this, {
             type: 'instanceof',
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-            expected: (expected === null || expected === void 0 ? void 0 : expected.name) || expected,
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+            expected: (_a = expected === null || expected === void 0 ? void 0 : expected.name) !== null && _a !== void 0 ? _a : expected,
         });
         return __classPrivateFieldGet(this, _Assertion_value, "f") instanceof expected;
     });
@@ -140,7 +141,7 @@ _Assertion_value = new WeakMap(), _Assertion_descriptions = new WeakMap(), _Asse
                 expected: 'a function',
                 got: 'not a function',
             });
-            return Boolean(__classPrivateFieldGet(this, _Assertion_invert, "f"));
+            return __classPrivateFieldGet(this, _Assertion_invert, "f");
         }
         __classPrivateFieldGet(this, _Assertion_instances, "m", _Assertion_addDescription).call(this, {
             expected: 'to throw',
@@ -149,12 +150,12 @@ _Assertion_value = new WeakMap(), _Assertion_descriptions = new WeakMap(), _Asse
         return didThrow;
     });
 }, _Assertion_execute = function _Assertion_execute(predicate) {
-    const result = Boolean(__classPrivateFieldGet(this, _Assertion_invert, "f") ? !predicate() : predicate());
+    const wasSuccess = Boolean(__classPrivateFieldGet(this, _Assertion_invert, "f") ? !predicate() : predicate());
     const description = __classPrivateFieldGet(this, _Assertion_descriptions, "f").length > 0
         ? __classPrivateFieldGet(this, _Assertion_descriptions, "f").join('. ').concat('.')
         : 'No description';
-    console.assert(result, description);
-    return result;
+    console.assert(wasSuccess, description);
+    return wasSuccess;
 };
 function valueToStringSafe(value) {
     const stringValue = String(value);
@@ -178,10 +179,7 @@ function expect(value, options) {
     const proxyHandler = {
         get(target, property, receiver) {
             const assertionValue = Reflect.get(target, property, receiver);
-            if (property === 'not') {
-                return target.invertPredicate();
-            }
-            return assertionValue;
+            return property === 'not' ? target.invertPredicate() : assertionValue;
         },
     };
     return new Proxy(assertionInstance, proxyHandler);
