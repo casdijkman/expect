@@ -22,10 +22,12 @@
   },
   "scripts": {
     "build": "tsc",
-    "lint": "xo --space"
+    "lint": "xo --space",
+    "format": "prettier -w './**/*.ts'"
   },
   "devDependencies": {
     "@types/xo": "^0",
+    "prettier": "^3.10.1",
     "typescript": "^5.8.3",
     "xo": "^0.60.0"
   },
