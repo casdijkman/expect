@@ -135,6 +135,6 @@ Assertion failed: my assertion. Expected typeof number, got string.
 
 This project is licensed under the **GNU General Public License v3.0 only** (GPL-3.0-only).
 
-See the [`LICENSE`](LICENSE) file for the full license text, or read it online at <https://www.gnu.org/licenses/gpl-3.0.html>.
+See the [license file](LICENSES/GPL-3.0-only.txt) for the full license text, or read it online at <https://www.gnu.org/licenses/gpl-3.0.html>.
 
 *This software is provided **"as is"**, without any warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, title, and non-infringement. The authors and copyright holders make no guarantee that the software will be error-free, uninterrupted, or suitable for any particular purpose, and accept no liability for any damages arising from its use.*
