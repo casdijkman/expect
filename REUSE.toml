@@ -5,6 +5,7 @@ path = [
   "dist/expect.d.ts",
   "package.json",
   "tsconfig.json",
+  "tsconfig.cjs.json",
   ".prettierrc.json",
   "yarn.lock",
   ".editorconfig",
